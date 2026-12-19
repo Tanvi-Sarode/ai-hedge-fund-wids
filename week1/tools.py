@@ -26,6 +26,43 @@ def get_ratios(ticker: str) -> dict:
     # {"ticker": ..., "pe_ratio": ..., "profit_margin_pct": ..., "debt_to_equity": ...}
     # Hint: look for keys like 'trailingPE', 'profitMargins', 'debtToEquity'.
     # Some keys can be missing, so handle that instead of crashing.
+    """Get key financial ratios for an NSE stock: P/E, profit margin and debt-to-equity."""
+    try:
+        info = yf.Ticker(ticker).info
+    except Exception as e:
+        return {"error": f"Failed to fetch info for {ticker}: {e}"}
+
+    if not info:
+        return {"error": f"No ratio data for {ticker}. Did you add .NS?"}
+
+    pe_ratio = info.get("trailingPE")
+    profit_margin = info.get("profitMargins")
+    de = info.get("debtToEquity")
+
+    # P/E ratio
+    if isinstance(pe_ratio, (int, float)):
+        pe_ratio = round(pe_ratio, 2)
+    else:
+        pe_ratio = None
+
+    # Profit margin comes as a fraction (0.15), so convert to a percentage
+    if isinstance(profit_margin, (int, float)):
+        profit_margin_pct = round(profit_margin * 100, 2)
+    else:
+        profit_margin_pct = None
+
+    # Debt-to-equity
+    if isinstance(de, (int, float)):
+        de = round(de, 2)
+    else:
+        de = None
+
+    return {
+        "ticker": ticker,
+        "pe_ratio": pe_ratio,
+        "profit_margin_pct": profit_margin_pct,
+        "debt_to_equity": de,
+    }
     raise NotImplementedError("Finish get_ratios in week1/tools.py")
 
 
