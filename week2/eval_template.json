@@ -1,0 +1,12 @@
+[
+  {
+    "question": "EXAMPLE (delete me): What was the total revenue for the year?",
+    "pages": [12, 98],
+    "answer": "Write the exact figure you saw in the PDF"
+  },
+  {
+    "question": "EXAMPLE (delete me): What does management say about employee attrition?",
+    "pages": [45],
+    "answer": "One line"
+  }
+]

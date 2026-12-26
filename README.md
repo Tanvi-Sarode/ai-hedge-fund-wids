@@ -18,8 +18,8 @@ Everything runs on **free or open models**, so you don't need paid API keys, and
 | Week | What we build | Resources |
 |---|---|---|
 | 1 | LLM basics, tool calling, finance crash course | [`resources/week1.md`](resources/week1.md), [`week1/`](week1/) |
-| 2 | Fundamental Analyst: agentic RAG over annual reports | coming soon |
-| 3 | Sentiment and Technical Analysts (as MCP servers) | coming soon |
+| 2 | Fundamental Analyst: agentic RAG over annual reports | [`resources/week2.md`](resources/week2.md), [`week2/`](week2/) |
+| 3 | Sentiment and Technical Analysts (as MCP servers) | [`resources/week3.md`](resources/week3.md), [`week3/`](week3/) |
 | 4 | The full multi-agent firm in LangGraph | coming soon |
 | 5 | Backtesting and evals: does it actually work? | coming soon |
 | 6 | Live dashboard, final demo, GRPO fine-tuning (stretch) | coming soon |
@@ -57,7 +57,8 @@ Google Colab works too: clone the repo in a cell and use Groq.
 
 1. Fork this repo (or make your own) and push your work to it every week.
 2. Every weekly folder has a `README.md` with that week's assignment.
-3. Share your repo link in the group before the weekly check-in.
+3. From Week 2, run `pytest tests/ -v` before you submit. The tests check your TODO functions, so green means your code is right.
+4. Share your repo link in the group before the weekly check-in.
 
 Stuck? Ask in the group. Nobody gets judged for asking basic doubts. Half of this stuff is new for everyone, me included.
 
