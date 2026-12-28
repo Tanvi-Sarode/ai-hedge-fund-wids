@@ -1,0 +1,63 @@
+{
+  "report": {
+    "ticker": "MARUTI",
+    "stance": "neutral",
+    "confidence": 0.8,
+    "strengths": [
+      {
+        "claim": "Revenue from Operations rose to \u20b9\u202f1,832,661\u202fmillion in FY\u202f2025\u201126, a 19.9\u202f% increase over the prior year",
+        "page": 200
+      },
+      {
+        "claim": "Operating profit before working\u2011capital changes increased 7.3\u202f% to \u20b9\u202f218,022\u202fmillion, showing solid operating cash generation",
+        "page": 223
+      },
+      {
+        "claim": "Management highlighted a backlog of 1.9\u202flakh pending bookings, indicating strong demand for its SUV and premium models",
+        "page": 24
+      },
+      {
+        "claim": "The Board recommended a record dividend of \u20b9\u202f140 per share, reflecting confidence in cash\u2011flow generation",
+        "page": 24
+      }
+    ],
+    "risks": [
+      {
+        "claim": "Defined\u2011benefit employee plans expose the company to actuarial risks such as investment, interest\u2011rate, longevity and salary\u2011escalation risks",
+        "page": 203
+      },
+      {
+        "claim": "Current production capacity is strained, with a large backlog of bookings, creating supply\u2011chain and capacity\u2011constraint risk",
+        "page": 24
+      },
+      {
+        "claim": "Net\u2011debt stands at roughly \u20b9\u202f287\u202fbillion (total financial liabilities \u20b9\u202f288\u202fbn versus cash \u20b9\u202f0.6\u202fbn), limiting financial flexibility",
+        "page": 183
+      },
+      {
+        "claim": "Margin compression is evident as net\u2011profit ratio fell to 8\u202f% and ROCE to 19\u202f% despite revenue growth, indicating pressure on profitability",
+        "page": 216
+      }
+    ],
+    "summary": "Maruti Suzuki posted robust top\u2011line growth of nearly 20\u202f% in FY\u202f2025\u201126, driven by strong SUV demand and a sizable order backlog, and generated solid operating cash flow. However, margins have slipped, net\u2011profit ratio fell to 8\u202f% and ROCE to 19\u202f%, while the balance sheet remains heavily leveraged with net\u2011debt around \u20b9\u202f287\u202fbn and minimal cash. Management is expanding flexible EV and flex\u2011fuel capacity and maintains a generous dividend, but faces actuarial liabilities, capacity constraints and interest\u2011rate risk. Overall, the growth outlook is positive but offset by profitability pressure and debt, leading to a neutral stance."
+  },
+  "citation_problems": [],
+  "searches": [
+    {
+      "query": "revenue growth FY2024",
+      "ticker": "MARUTI"
+    },
+    {
+      "query": "total debt",
+      "ticker": "MARUTI"
+    },
+    {
+      "query": "operating profit margin",
+      "ticker": "MARUTI"
+    },
+    {
+      "query": "key risks",
+      "ticker": "MARUTI"
+    }
+  ]
+}

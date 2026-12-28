@@ -1,8 +1,8 @@
 """Week 2, step 2: find the chunks that answer a question.
 
 Two ways to search:
-  - BM25 (keyword search). Done for you. Works offline, no model download.
-  - Dense (embedding search). TODO for you.
+- BM25 (keyword search). Done for you. Works offline, no model download.
+- Dense (embedding search). TODO for you.
 Then compare them with eval_retrieval.py and see which one actually works better
 on a real annual report.
 """
@@ -26,7 +26,8 @@ class BM25Retriever:
 
     def __init__(self, chunks: list[dict]):
         if not chunks:
-            raise ValueError("No chunks to search. Did ingest.py run properly?")
+            raise ValueError(
+                "No chunks to search. Did ingest.py run properly?")
         self.chunks = chunks
         self.bm25 = BM25Okapi([tokenize(c["text"]) for c in chunks])
 
@@ -80,23 +81,37 @@ class DenseRetriever:
         return vectors
 
     def embed(self, texts: list[str]) -> np.ndarray:
-        """TODO (Week 2): return a numpy array of shape (len(texts), dim).
+        # 1. Get the vectors from the model and turn them into a 2D array
+        vectors = list(self.model.embed(texts))
+        matrix = np.array(vectors, dtype=np.float32)
 
-        Steps:
-          1. self.model.embed(texts) gives you a generator of vectors. Turn it into a 2D np.array.
-          2. Normalise every row to length 1 (divide by its L2 norm), so that a plain
-             dot product = cosine similarity. Watch out for dividing by zero.
-        """
-        raise NotImplementedError("Finish DenseRetriever.embed in week2/retriever.py")
+        # 2. Measure the length of each row (each chunk's vector)
+        lengths = np.linalg.norm(matrix, axis=1, keepdims=True)
+
+        # 3. Avoid dividing by zero if a row is all zeros
+        lengths[lengths == 0] = 1.0
+
+        # 4. Divide every row by its length so each vector has length 1
+        return matrix / lengths
 
     def search(self, query: str, k: int = 5) -> list[dict]:
-        """TODO (Week 2): embed the query, score every chunk, return the top k.
+        # 1. Embed the query (embed expects a list, so wrap it and grab row 0)
+        query_vector = self.embed([query])[0]
 
-        Return the same format as BM25Retriever.search: a list of chunk dicts
-        with an extra "score" key, best first.
-        Hint: self.vectors @ query_vector gives one score per chunk.
-        """
-        raise NotImplementedError("Finish DenseRetriever.search in week2/retriever.py")
+        # 2. Compute cosine similarity against every chunk
+        scores = self.vectors @ query_vector
+
+        # 3. Sort indices from highest score to lowest and take the top k
+        best_indices = np.argsort(scores)[::-1][:k]
+
+        # 4. Return the matching chunks with their scores attached
+        results = []
+        for i in best_indices:
+            chunk = self.chunks[i].copy()
+            chunk["score"] = float(scores[i])
+            results.append(chunk)
+
+        return results
 
 
 def reciprocal_rank_fusion(result_lists: list[list[dict]], k: int = 5, c: int = 60) -> list[dict]:
@@ -105,7 +120,17 @@ def reciprocal_rank_fusion(result_lists: list[list[dict]], k: int = 5, c: int = 
     For every chunk, score = sum over lists of 1 / (c + rank), where rank starts at 1.
     Chunks that rank well in both lists end up on top. Return the top k chunk dicts.
     """
-    raise NotImplementedError("Stretch goal: implement reciprocal_rank_fusion")
+    scores: dict[str, float] = {}
+    by_id: dict[str, dict] = {}
+
+    for results in result_lists:
+        for rank, chunk in enumerate(results, start=1):
+            cid = chunk["id"]
+            by_id[cid] = chunk
+            scores[cid] = scores.get(cid, 0.0) + 1.0 / (c + rank)
+
+    ranked_ids = sorted(scores, key=lambda cid: scores[cid], reverse=True)[:k]
+    return [{**by_id[cid], "score": scores[cid]} for cid in ranked_ids]
 
 
 def get_retriever(ticker: str, kind: str = "bm25"):
@@ -134,4 +159,5 @@ if __name__ == "__main__":
     query = sys.argv[2] if len(sys.argv) > 2 else "revenue growth"
     kind = sys.argv[3] if len(sys.argv) > 3 else "bm25"
     for r in get_retriever(ticker, kind).search(query, k=3):
-        print(f"\n--- page {r['page']} (score {r['score']:.3f}) ---\n{r['text'][:400]}")
+        print(
+            f"\n--- page {r['page']} (score {r['score']:.3f}) ---\n{r['text'][:400]}")

@@ -74,7 +74,8 @@ Rules:
   give that passage's page number. If you could not find something, say so. Never fill gaps
   from memory.
 - Annual reports are written by management, so they sound positive. Look for the risks section
-  and be balanced."""
+  and be balanced.
+-Run at most 3–4 focused searches before producing the final FundamentalReport. Do not repeat similar queries."""
 
 
 # ---------- checking the agent's homework ----------

@@ -12,27 +12,70 @@ import re
 import sys
 from pathlib import Path
 
-from pypdf import PdfReader
+import pdfplumber
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
 
 
+def table_to_markdown(table: list[list]) -> str:
+    """Convert a pdfplumber table (list of rows) into a clean Markdown table."""
+    cleaned = [
+        [str(cell or "").replace("\n", " ").strip() for cell in row]
+        for row in table
+        if any(row)
+    ]
+    if not cleaned:
+        return ""
+    header = cleaned[0]
+    lines = [
+        "| " + " | ".join(header) + " |",
+        "| " + " | ".join(["---"] * len(header)) + " |",
+    ]
+    for row in cleaned[1:]:
+        lines.append("| " + " | ".join(row) + " |")
+    return "\n".join(lines)
+
+
+def extract_page_no_duplicates(page) -> str:
+    """Extract tables as Markdown and only extract regular text OUTSIDE those tables."""
+    tables = page.find_tables()
+    bboxes = [t.bbox for t in tables]
+
+    md_tables = [table_to_markdown(t.extract()) for t in tables]
+    md_tables = [m for m in md_tables if m]
+
+    def not_in_table(obj):
+        for (x0, top, x1, bottom) in bboxes:
+            if (obj.get("x0", 0) >= x0 and obj.get("x1", 0) <= x1 and
+                obj.get("top", 0) >= top and obj.get("bottom", 0) <= bottom):
+                return False
+        return True
+
+    text = page.filter(not_in_table).extract_text() or ""
+    if md_tables:
+        return "\n\n".join(md_tables) + "\n\n" + text
+    return text
+
+
 def load_pdf_pages(pdf_path: str | Path) -> list[dict]:
-    """Read the PDF and return [{"page": 1, "text": "..."}, ...]. Pages start at 1."""
+    """Read the PDF with pdfplumber (preserving tables as Markdown, no duplicates). Pages start at 1."""
     pdf_path = Path(pdf_path)
     if not pdf_path.exists():
         sys.exit(f"Can't find {pdf_path}. Put the PDF inside the data/ folder and check the name.")
-    reader = PdfReader(str(pdf_path))
     pages = []
-    for i, page in enumerate(reader.pages, start=1):
-        try:
-            text = page.extract_text() or ""
-        except Exception:  # one broken page shouldn't kill the whole report
-            text = ""
-        pages.append({"page": i, "text": clean_text(text)})
-        if i % 50 == 0:
-            print(f"  read {i}/{len(reader.pages)} pages...")  # big reports take a minute or two
+    with pdfplumber.open(str(pdf_path)) as pdf:
+        total = len(pdf.pages)
+        for i, page in enumerate(pdf.pages, start=1):
+            try:
+                full_text = extract_page_no_duplicates(page)
+            except Exception:  # one broken page shouldn't kill the whole report
+                full_text = ""
+
+            pages.append({"page": i, "text": clean_text(full_text)})
+            if i % 50 == 0:
+                print(f"  read {i}/{total} pages...")
+
     if sum(len(p["text"]) for p in pages) < 1000:
         print("WARNING: almost no text came out. This PDF is probably scanned images. "
               "Pick a different report (most NIFTY 50 reports are fine).")
@@ -62,7 +105,6 @@ def chunk_pages(pages: list[dict], chunk_size: int = 1200, overlap: int = 200,
         start = 0
         while start < len(text):
             end = min(start + chunk_size, len(text))
-            # try to end on a sentence or line break instead of mid-word
             if end < len(text):
                 cut = max(text.rfind(". ", start, end), text.rfind("\n", start, end))
                 if cut > start + chunk_size // 2:
