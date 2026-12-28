@@ -8,6 +8,7 @@
 ## 2. Retrieval evaluation
 
 | Retriever | hit@5 | MRR |
+| :--- | :---: | :---: |
 | **BM25** | 30.0% | 0.158 |
 | **Dense** | **60.0%** | **0.525** |
 
@@ -23,6 +24,7 @@ Use a table- and layout-aware PDF parser (like `pdfplumber` or Docling) to remov
 ## 5. Stretch goals: `pdfplumber` and Hybrid
 
 | Setup | BM25 | Dense | Hybrid |
+| :--- | :---: | :---: | :--- |
 | `pdfplumber` (no duplicates) | 50% (0.303) | 50% (0.203) | **50% (0.303)** |
 
 * `pdfplumber` boosted BM25 (30% → 50%) with cleaner tables, though Markdown syntax slightly diluted Dense embeddings. 
